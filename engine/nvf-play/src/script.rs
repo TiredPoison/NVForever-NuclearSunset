@@ -719,6 +719,9 @@ impl Runtime {
         // same interval when they start).
         let cfg = GameConfig { frame_seconds: 1.0 / 60.0, package_interval: packages.then_some(PACKAGE_INTERVAL), ..GameConfig::default() };
         let mut game = Game::new(data, World::new(sim.forms, sim.refs, sim.world.config()), cfg);
+        // Mods' copies of features NVForever has of its own (JAM's loot menu beside Quick
+        // Loot): their switches found and logged before any script reads them.
+        fnv_game::superseded::resolve(&game);
         if let Some(tweaks) = tweaks {
             game.bind_stewie_stat_settings(tweaks);
         }

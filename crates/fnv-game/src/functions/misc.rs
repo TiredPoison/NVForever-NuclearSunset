@@ -180,7 +180,7 @@ pub fn get_seconds_passed(g: &mut Game, ctx: &Ctx, _a: &Args) -> Result<Value, S
 
 pub fn get_global_value(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
     let gl = a.form(0)?;
-    Ok(Value::Num(g.world.global(gl).map_err(|e| e.to_string())? as f64))
+    Ok(Value::Num(g.global_value(gl).map_err(|e| e.to_string())? as f64))
 }
 
 /// The time of day in hours: the GameHour global.
