@@ -300,6 +300,10 @@ impl LoadReport {
 pub fn load(game: &mut Game<'_>, files: Box<dyn Source + Send + Sync>, paths: impl IntoIterator<Item = String>) -> LoadReport {
     let mut ui = Ui::new();
     ui.configure_uio(files.as_ref(), |name| game.data.load_order.iter().any(|p| p.eq_ignore_ascii_case(name)));
+    // A mod's menu files for a feature NVForever has of its own are left out (crate::superseded).
+    for (include, reason) in crate::superseded::uio_left_out(&game.data.load_order) {
+        ui.uio.supersede(&include, &reason);
+    }
     if !ui.load_globals(files.as_ref()) {
         ui.warnings.push("menus\\globals.xml: not found".into());
     }

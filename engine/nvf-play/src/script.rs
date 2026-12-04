@@ -743,6 +743,9 @@ impl Runtime {
             info!("script runner: the player's skip list: {}", skip.join(", "));
             Game::set_script_runner_skip(skip);
         }
+        // Mods' copies of features NVForever has of its own (JAM's loot menu beside Quick
+        // Loot): their switches found and logged before any script reads them.
+        fnv_game::superseded::resolve(&game);
         if let Some(tweaks) = tweaks {
             game.bind_stewie_stat_settings(tweaks);
         }

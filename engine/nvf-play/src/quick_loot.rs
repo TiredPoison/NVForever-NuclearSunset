@@ -1077,7 +1077,12 @@ impl Plugin for QuickLootPlugin {
                 note: "On: a container, body or (sneaking) pocket under the crosshair lists its items without pausing. Activate takes, Ready Item takes all, Wait opens the menu.",
                 switches: "",
                 get: |_| ON.load(Ordering::Relaxed),
-                set: |_, on| ON.store(on, Ordering::Relaxed),
+                set: |_, on| {
+                    ON.store(on, Ordering::Relaxed);
+                    // A mod's own loot list (JAM's JLM) is off while this one is on
+                    // (fnv_game::superseded).
+                    fnv_game::superseded::set_native(fnv_game::superseded::Native::QuickLoot, on);
+                },
                 slider: None,
             },
         );

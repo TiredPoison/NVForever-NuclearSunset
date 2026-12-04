@@ -290,6 +290,21 @@ impl Report {
         out
     }
 
+    /// [design] Leave out every entry that includes `include` (a menu file as a UIO list
+    /// names it, any case, either slash): the caller has the feature of its own (fnv-game's
+    /// `superseded`). Its report line gives `reason`. Returns how many were left out. Call
+    /// after [`crate::tree::Ui::configure_uio`] and before menus load.
+    pub fn supersede(&mut self, include: &str, reason: &str) -> usize {
+        let include = normalize(include);
+        let mut n = 0;
+        for d in self.decisions.iter_mut().filter(|d| d.entry.include.eq_ignore_ascii_case(&include)) {
+            d.enabled = false;
+            d.reason = reason.to_string();
+            n += 1;
+        }
+        n
+    }
+
     pub fn applied(&self) -> usize {
         self.decisions.iter().filter(|d| d.applied > 0).count()
     }
@@ -485,6 +500,18 @@ mod tests {
         assert!(ui.mod_added_tiles(root).is_empty());
         assert!(!ui.has_mod_added_tiles(root));
         assert!(!ui.mod_tile_drawn(ui.tile(root).children[0], None));
+    }
+
+    #[test]
+    fn a_superseded_include_is_left_out_with_its_reason() {
+        let src = fixture().with("uio/public/JLM.txt", "Added.xml::hudmainmenu\ntrue");
+        let mut ui = Ui::new();
+        ui.configure_uio(&src, |_| false);
+        assert_eq!(ui.uio.supersede("ADDED.XML", "superseded by NVForever's Quick Loot"), 1);
+        assert_eq!(ui.uio.supersede("other/file.xml", "nothing"), 0);
+        ui.load_menu(&src, "menus/hud.xml").unwrap();
+        assert_eq!(ui.uio.applied(), 0);
+        assert!(ui.uio.lines().iter().any(|l| l.ends_with("superseded by NVForever's Quick Loot (0 applications)")), "{:?}", ui.uio.lines());
     }
 
     #[test]

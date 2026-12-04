@@ -91,7 +91,29 @@ Each drawing checks itself (`quick_loot::overlaps`: texts that meet, a text outs
 or off its row) and logs `quick loot: drawn "<name>" (… font Original|Sharp …): no overlaps`,
 or what overlaps; the unit tests run it for every combination of columns in both fonts.
 
-## 5. Not done
+## 5. A mod's own loot list
+
+Just Assorted Mods (JAM, `JustAssortedMods.esp`) and the standalone Just Loot Menu
+(`JustLootMenu.esp`) bring a loot list of their own, JLM, which drew beside the crosshair over
+this one with its own keys on E, R and T [observed: the Nuclear Sunset list, user's
+screenshots and `nvforever-20261204-094322-14296.log`, 2026-12-04]. While Quick Loot is on and
+either plugin is loaded, JLM is off and the rest of JAM runs as installed
+(`fnv_game::superseded`):
+
+- JLM's switch, the GLOB `JLMEnabled` (JustAssortedMods.esp `005A00` [observed]), reads 0 to
+  scripts; JLM's quest script then unregisters its crosshair, inventory and key handlers on
+  each load [observed: its source text in the plugin]. Writes land in the world as before, so
+  a save keeps the mod's value;
+- its UIO include `JLM\JLM.xml` is not added to the HUD; the UIO report line ends
+  `superseded by NVForever's Quick Loot (0 applications)`.
+
+Nothing is written to JAM's files or `JustMods.ini`: the original game still has JLM. Turning
+Quick Loot off gives JLM back from the next load. The log says which way it went:
+`superseded: Just Loot Menu (JLM) (JustAssortedMods.esp <FormID>): NVForever's Quick Loot is
+on, so the mod's copy is off …` (or `… is off, so the mod runs as installed`). Other mods' copies of native features go in the same table
+(docs/design/superseded-mod-features.md).
+
+## 6. Not done
 
 - A controller has no wheel: its D-pad still steps the hotkeys; the selection moves with the
   mouse only.

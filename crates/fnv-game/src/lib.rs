@@ -255,6 +255,7 @@ pub mod sound;
 pub mod sound_extender;
 pub mod story_guards;
 pub mod style_weapon;
+pub mod superseded;
 pub mod talking_activators;
 pub mod runner;
 pub mod services;

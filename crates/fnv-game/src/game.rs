@@ -8894,7 +8894,8 @@ impl Host for Exec<'_, '_> {
         match (var.on, var.var) {
             (_, VarSlot::Global { global }) => {
                 let g = self.global_form(global)?;
-                Ok(Value::Num(self.game.world.global(g).map_err(|e| e.to_string())? as f64))
+                // A superseded mod's switch reads as off (crate::superseded).
+                Ok(Value::Num(self.game.global_value(g).map_err(|e| e.to_string())? as f64))
             }
             (None, VarSlot::Local { index, .. }) => Ok(match &self.locals {
                 Locals::Temp(m) => m.get(&index).copied().unwrap_or_default(),

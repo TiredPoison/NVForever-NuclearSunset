@@ -737,7 +737,7 @@ pub(crate) fn call(g: &mut Game, ctx: &RunCtx, name: &str, subject: Option<FormI
         // TimeScale`].
         "getglobalvariable" | "getglobalvalue" => {
             let f = form(args, 0).or_else(|| g.data.by_edid(&text(args, 0)));
-            XVal::Num(f.and_then(|f| g.world.global(f).ok()).map_or(0.0, f64::from))
+            XVal::Num(f.and_then(|f| g.global_value(f).ok()).map_or(0.0, f64::from))
         }
         // LU's: returns 0, not the old value the page gives [observed: plugins3].
         "setglobalvalue" => {
